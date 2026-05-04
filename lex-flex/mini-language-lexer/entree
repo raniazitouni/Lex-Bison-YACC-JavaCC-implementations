@@ -1,0 +1,15 @@
+/* Exemple de programme de test */
+if a < 10 then
+    b = a + 5
+endif
+
+// Cette ligne est totalement commentée
+x <= 25
+y >= x - 3
+z <> 100
+
+while z > 0
+    z = z - 1
+endwhile
+
+// Tes

@@ -1,0 +1,112 @@
+/*
+ * ============================================================================
+ * TEMPLATE 1: SIMPLE GRAMMAR CHECKER (YES/NO OUTPUT) - LL(1) Compliant
+ * ============================================================================
+ *  
+ * NON LL(1):
+ * 
+ *  Expr -> Expr "+" Terme | Expr "-" Terme | Terme 
+ *  Terme -> Terme "*" Facteur | Terme "/" Facteur | Facteur
+ *  Facteur -> "(" Expr ")" | NUMBER
+ * 
+ *  Transformed LL(1) GRAMMAR:
+ *   Z       -> Expr EOF
+ *   Expr    -> Terme ExprP
+ *   ExprP   -> "+" Terme ExprP | "-" Terme ExprP | ε
+ *   Terme   -> Facteur TermeP
+ *   TermeP  -> "*" Facteur TermeP | "/" Facteur TermeP | ε
+ *   Facteur -> NUMBER | "(" Expr ")"
+ * 
+ * ============================================================================
+ */
+
+options {
+    STATIC = false;
+    IGNORE_CASE = false;
+}
+
+PARSER_BEGIN(SimpleGrammar)
+
+public class SimpleGrammar {
+
+    public static void main(String[] args) {
+        System.out.println("=== Simple Grammar Checker (LL(1)) ===");
+        System.out.println("Enter an arithmetic expression:");
+        
+        try {
+            SimpleGrammar parser = new SimpleGrammar(System.in);
+            parser.Z();  // Z() is the entry point
+            System.out.println("\n>>> YES - Input belongs to the grammar!");
+        } catch (ParseException e) {
+            System.out.println("\n>>> NO - Input does NOT belong to the grammar!");
+            System.out.println("Error: " + e.getMessage());
+        } catch (TokenMgrError e) {
+            System.out.println("\n>>> NO - Lexical error!");
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+
+PARSER_END(SimpleGrammar)
+
+/* SKIP - Whitespace */
+SKIP : {
+    " " | "\t"| "\r"
+}
+
+/* TOKENS */
+TOKEN : {
+    < NUMBER : (["0"-"9"])+ >
+  | < PLUS : "+" >
+  | < MINUS : "-" >
+  | < TIMES : "*" >
+  | < DIVIDE : "/" >
+  | < PO : "(" >
+  | < PF : ")" >
+  | <EOL: "\n" >
+}
+
+/* ============================================================================
+ * GRAMMAR RULES - LL(1) - Each non-terminal has its own function
+ * ============================================================================ */
+
+/** Z -> Expr EOF */
+void Z() : {}
+{
+    Expr() (<EOL> | <EOF>)
+}
+
+/** Expr -> Terme ExprP */
+void Expr() : {}
+{
+    Terme() ExprP()
+}
+
+/** ExprP -> "+" Terme ExprP | "-" Terme ExprP | ε */
+void ExprP() : {}
+{
+    <PLUS> Terme() ExprP()
+  | <MINUS> Terme() ExprP()
+  | {}  // ε
+}
+
+/** Terme -> Facteur TermeP */
+void Terme() : {}
+{
+    Facteur() TermeP()
+}
+
+/** TermeP -> "*" Facteur TermeP | "/" Facteur TermeP | ε */
+void TermeP() : {}
+{
+    <TIMES> Facteur() TermeP()
+  | <DIVIDE> Facteur() TermeP()
+  | {}  // ε
+}
+
+/** Facteur -> NUMBER | "(" Expr ")" */
+void Facteur() : {}
+{
+    <NUMBER>
+  | <PO> Expr() <PF>
+}

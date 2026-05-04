@@ -1,0 +1,208 @@
+/*
+ * ============================================================================
+ * TEMPLATE 4: COMPLETE PARSER (All Features) - LL(1) Compliant
+ * ============================================================================
+ * 
+ * Combines: Grammar check, AST generation, File input, Save to file
+ * 
+ * IMPORTANT RULES (from documentation):
+ * - All non-terminals of LL(1) grammar must have their own function
+ * - First non-terminal is called Z() (not Start())
+ * 
+ * USAGE:
+ * java CompleteParser                    (interactive)
+ * java CompleteParser program.exp        (file)
+ * 
+ * ============================================================================
+ */
+
+options {
+    STATIC = false;
+    MULTI = true;
+    VISITOR = false;
+    NODE_DEFAULT_VOID = false;
+    NODE_PREFIX = "AST";
+}
+
+PARSER_BEGIN(CompleteParser)
+
+import java.io.*;
+
+public class CompleteParser {
+    
+    public static void main(String[] args) {
+        System.out.println("=== COMPLETE PARSER WITH AST (LL(1)) ===");
+        System.out.println("Each line is tested independently and AST is generated\n");
+        
+        if (args.length == 0) {
+            System.out.println("Mode: Standard Input (Ctrl+Z then Enter to stop)");
+            processStdin();
+        } else {
+            for (int i = 0; i < args.length; i++) {
+                String filename = args[i];
+                System.out.println("Processing file: " + filename);
+                System.out.println("============================================================");
+                
+                try {
+                    processFile(filename);
+                } catch (FileNotFoundException e) {
+                    System.out.println(">>> ERROR: File not found: " + filename);
+                } catch (IOException e) {
+                    System.out.println(">>> ERROR: Cannot read file: " + filename);
+                }
+                System.out.println();
+            }
+        }
+    }
+    
+    private static void processFile(String filename) throws IOException {
+        BufferedReader reader = new BufferedReader(new FileReader(filename));
+        String line;
+        int lineNumber = 1;
+        int validCount = 0;
+        int invalidCount = 0;
+        
+        // Prepare output file for all ASTs
+        PrintWriter astFile = new PrintWriter(new FileWriter("syntax_trees.txt"));
+        
+        while ((line = reader.readLine()) != null) {
+            // Skip empty lines
+            if (line.trim().isEmpty()) {
+                lineNumber++;
+                continue;
+            }
+            
+            System.out.println("\nLine " + lineNumber + ": \"" + line + "\"");
+            System.out.println("------------------------------------------------------------");
+            
+            SimpleNode ast = testLineAndGenerateAST(line);
+            
+            if (ast != null) {
+                System.out.println("✓ VALID - AST Generated:");
+                ast.dump("  ");
+                
+                // Save to file
+                astFile.println("=== Line " + lineNumber + ": " + line + " ===");
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                PrintStream ps = new PrintStream(baos);
+                PrintStream old = System.out;
+                System.setOut(ps);
+                ast.dump("");
+                System.setOut(old);
+                astFile.println(baos.toString());
+                astFile.println();
+                
+                validCount++;
+            } else {
+                System.out.println("✗ INVALID - Syntax Error");
+                invalidCount++;
+            }
+            
+            lineNumber++;
+        }
+        
+        reader.close();
+        astFile.close();
+        
+        System.out.println("\n============================================================");
+        System.out.println("Summary: " + validCount + " valid, " + invalidCount + " invalid");
+        
+        if (validCount > 0) {
+            System.out.println(">>> All ASTs saved to 'syntax_trees.txt'");
+        }
+    }
+    
+    private static void processStdin() {
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+        String line;
+        int lineNumber = 1;
+        
+        try {
+            while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+                
+                System.out.println("\nLine " + lineNumber + ":");
+                System.out.println("------------------------------------------------------------");
+                
+                SimpleNode ast = testLineAndGenerateAST(line);
+                
+                if (ast != null) {
+                    System.out.println(">>> VALID - AST:");
+                    ast.dump("  ");
+                } else {
+                    System.out.println(">>> INVALID");
+                }
+                
+                lineNumber++;
+            }
+        } catch (IOException e) {
+            System.out.println(">>> ERROR: Cannot read input");
+        }
+    }
+    
+    private static SimpleNode testLineAndGenerateAST(String line) {
+        try {
+            ByteArrayInputStream lineStream = new ByteArrayInputStream(line.getBytes());
+            CompleteParser parser = new CompleteParser(lineStream);
+            SimpleNode root = parser.Z();  // Z() is entry point
+            return root;
+        } catch (ParseException e) {
+            return null;
+        } catch (TokenMgrError e) {
+            return null;
+        }
+    }
+}
+
+PARSER_END(CompleteParser)
+
+SKIP : { " " | "\t" | "\n" | "\r" }
+
+TOKEN : {
+    < NUMBER : (["0"-"9"])+ >
+  | < ID : ["a"-"z","A"-"Z","_"](["a"-"z","A"-"Z","0"-"9","_"])* >
+  | < PLUS : "+" >
+  | < MINUS : "-" >
+  | < TIMES : "*" >
+  | < DIVIDE : "/" >
+  | < PO : "(" >
+  | < PF : ")" >
+}
+
+/* GRAMMAR RULES - LL(1) with AST */
+
+SimpleNode Z() #Z : {}
+{
+    Expr() <EOF>
+    { return jjtThis; }
+}
+
+void Expr() #Expr : {}
+{ Terme() ExprP() }
+
+void ExprP() #ExprP : {}
+{
+    <PLUS> Terme() ExprP()
+  | <MINUS> Terme() ExprP()
+  | {}
+}
+
+void Terme() #Terme : {}
+{ Facteur() TermeP() }
+
+void TermeP() #TermeP : {}
+{
+    <TIMES> Facteur() TermeP()
+  | <DIVIDE> Facteur() TermeP()
+  | {}
+}
+
+void Facteur() #Facteur : 
+{ Token t; }
+{
+    t = <NUMBER> { jjtThis.jjtSetValue(t.image); }
+  | t = <ID> { jjtThis.jjtSetValue(t.image); }
+  | <PO> Expr() <PF>
+}

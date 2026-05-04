@@ -1,0 +1,129 @@
+/*
+ * ============================================================================
+ * TEMPLATE 2: SYNTAX TREE GENERATOR WITH JJTree (.jjt) - LL(1) Compliant
+ * ============================================================================
+ * 
+ *  * NON LL(1):
+ * 
+ *  Expr -> Expr "+" Terme | Expr "-" Terme | Terme 
+ *  Terme -> Terme "*" Facteur | Terme "/" Facteur | Facteur
+ *  Facteur -> "(" Expr ")" | NUMBER
+ * 
+ *  Transformed LL(1) GRAMMAR:
+ *   Z       -> Expr EOF
+ *   Expr    -> Terme ExprP
+ *   ExprP   -> "+" Terme ExprP | "-" Terme ExprP | ε
+ *   Terme   -> Facteur TermeP
+ *   TermeP  -> "*" Facteur TermeP | "/" Facteur TermeP | ε
+ *   Facteur -> NUMBER | "(" Expr ")"
+ *
+ * OUTPUT: AST displayed on console and saved to "syntax_tree.txt"
+ * 
+ * ============================================================================
+ */
+
+options {
+    STATIC = false;
+    MULTI = true;
+    VISITOR = false;
+    NODE_DEFAULT_VOID = false;
+    NODE_PREFIX = "AST";
+}
+
+PARSER_BEGIN(SyntaxTree)
+
+import java.io.*;
+
+public class SyntaxTree {
+
+    public static void main(String[] args) {
+        System.out.println("=== Syntax Tree Generator (LL(1)) ===");
+        System.out.println("Enter an arithmetic expression:");
+        
+        try {
+            SyntaxTree parser = new SyntaxTree(System.in);
+            SimpleNode root = parser.Z();  // Z() is entry point
+            
+            System.out.println("\n>>> Parsing successful!");
+            System.out.println("\n=== Abstract Syntax Tree ===");
+            root.dump("");
+            
+            // Save to file
+            PrintStream fileOut = new PrintStream(new FileOutputStream("syntax_tree.txt"));
+            PrintStream originalOut = System.out;
+            System.setOut(fileOut);
+            root.dump("");
+            System.setOut(originalOut);
+            fileOut.close();
+            
+            System.out.println("\n>>> AST saved to 'syntax_tree.txt'");
+            
+        } catch (ParseException e) {
+            System.out.println("\n>>> Parse Error: " + e.getMessage());
+        } catch (TokenMgrError e) {
+            System.out.println("\n>>> Lexical Error: " + e.getMessage());
+        } catch (IOException e) {
+            System.out.println("\n>>> File Error: " + e.getMessage());
+        }
+    }
+}
+
+PARSER_END(SyntaxTree)
+
+SKIP : { " " | "\t" | "\r" }
+
+TOKEN : {
+    < NUMBER : (["0"-"9"])+ >
+  | < PLUS : "+" >
+  | < MINUS : "-" >
+  | < TIMES : "*" >
+  | < DIVIDE : "/" >
+  | < PO : "(" >
+  | < PF : ")" >
+  | <EOL: "\n" >
+}
+
+/* GRAMMAR RULES - LL(1) with AST nodes */
+
+/** Z -> Expr EOF */
+SimpleNode Z() #Z : {}
+{
+    Expr() (<EOL> | <EOF>)
+    { return jjtThis; }
+}
+
+/** Expr -> Terme ExprP */
+void Expr() #Expr : {}
+{
+    Terme() ExprP()
+}
+
+/** ExprP -> "+" Terme ExprP | "-" Terme ExprP | ε */
+void ExprP() #ExprP : {}
+{
+    <PLUS> Terme() ExprP()
+  | <MINUS> Terme() ExprP()
+  | {}
+}
+
+/** Terme -> Facteur TermeP */
+void Terme() #Terme : {}
+{
+    Facteur() TermeP()
+}
+
+/** TermeP -> "*" Facteur TermeP | "/" Facteur TermeP | ε */
+void TermeP() #TermeP : {}
+{
+    <TIMES> Facteur() TermeP()
+  | <DIVIDE> Facteur() TermeP()
+  | {}
+}
+
+/** Facteur -> NUMBER | "(" Expr ")" */
+void Facteur() #Facteur : 
+{ Token t; }
+{
+    t = <NUMBER> { jjtThis.jjtSetValue(t.image); }
+  | <PO> Expr() <PF>
+}

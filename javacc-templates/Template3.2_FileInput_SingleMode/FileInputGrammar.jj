@@ -1,0 +1,130 @@
+/*
+ * ============================================================================
+ * TEMPLATE 3.2: FILE INPUT READER - SINGLE MODE (ARCHIVED) - LL(1) Compliant
+ * ============================================================================
+ * 
+ * This is the ORIGINAL version that treats the entire file as ONE input.
+ * For line-by-line processing, use Template3 instead.
+ * 
+ * USAGE:
+ * java FileInputGrammar                    (stdin)
+ * java FileInputGrammar input.exp          (file)
+ * java FileInputGrammar test1.exp test2.exp (multiple files)
+ * 
+ * ============================================================================
+ */
+
+options {
+    STATIC = false;
+    IGNORE_CASE = false;
+}
+
+PARSER_BEGIN(FileInputGrammar)
+
+import java.io.*;
+
+public class FileInputGrammar {
+
+    public static void main(String[] args) {
+        System.out.println("=== FILE INPUT GRAMMAR PARSER (SINGLE MODE) - LL(1) ===\n");
+        
+        if (args.length == 0) {
+            System.out.println("Mode: Standard Input");
+            processInput(System.in, "stdin");
+        } else {
+            for (int i = 0; i < args.length; i++) {
+                String filename = args[i];
+                System.out.println("Processing: " + filename);
+                
+                try {
+                    displayFileContents(filename);
+                    FileInputStream fileStream = new FileInputStream(filename);
+                    processInput(fileStream, filename);
+                    fileStream.close();
+                } catch (FileNotFoundException e) {
+                    System.out.println(">>> ERROR: File not found: " + filename);
+                } catch (IOException e) {
+                    System.out.println(">>> ERROR: Cannot read file: " + filename);
+                }
+                System.out.println();
+            }
+        }
+    }
+    
+    private static void displayFileContents(String filename) {
+        try {
+            BufferedReader reader = new BufferedReader(new FileReader(filename));
+            System.out.println("Contents: ");
+            String line;
+            while ((line = reader.readLine()) != null) {
+                System.out.println("  " + line);
+            }
+            reader.close();
+        } catch (IOException e) { }
+    }
+    
+    private static void processInput(InputStream input, String source) {
+        try {
+            FileInputGrammar parser = new FileInputGrammar(input);
+            parser.Z();  // Z() is entry point
+            System.out.println(">>> [" + source + "]: YES - Valid!");
+        } catch (ParseException e) {
+            System.out.println(">>> [" + source + "]: NO - Parse Error!");
+            System.out.println("    " + e.getMessage());
+        } catch (TokenMgrError e) {
+            System.out.println(">>> [" + source + "]: NO - Lexical Error!");
+            System.out.println("    " + e.getMessage());
+        }
+    }
+}
+
+PARSER_END(FileInputGrammar)
+
+SKIP : { " " | "\t" | "\n" | "\r" }
+
+TOKEN : {
+    < NUMBER : (["0"-"9"])+ >
+  | < PLUS : "+" >
+  | < MINUS : "-" >
+  | < TIMES : "*" >
+  | < DIVIDE : "/" >
+  | < PO : "(" >
+  | < PF : ")" >
+}
+
+/* GRAMMAR RULES - LL(1) */
+
+/** Z -> Expr EOF */
+void Z() : {}
+{ Expr() <EOF> }
+
+/** Expr -> Terme ExprP */
+void Expr() : {}
+{ Terme() ExprP() }
+
+/** ExprP -> "+" Terme ExprP | "-" Terme ExprP | ε */
+void ExprP() : {}
+{
+    <PLUS> Terme() ExprP()
+  | <MINUS> Terme() ExprP()
+  | {} // ε
+}
+
+/** Terme -> Facteur TermeP */
+void Terme() : {}
+{ Facteur() TermeP() }
+
+/** TermeP -> "*" Facteur TermeP | "/" Facteur TermeP | ε */
+void TermeP() : {}
+{
+    <TIMES> Facteur() TermeP()
+  | <DIVIDE> Facteur() TermeP()
+  | {} // ε
+}
+
+/** Facteur -> NUMBER | "(" Expr ")" */
+void Facteur() : {}
+{
+    <NUMBER>
+  | <PO> Expr() <PF>
+}
