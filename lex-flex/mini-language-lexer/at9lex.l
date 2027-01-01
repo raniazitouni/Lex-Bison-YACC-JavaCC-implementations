@@ -8,9 +8,9 @@
 
 "//".*  ;
 
-"/*"([^*]|\*+[^/])*\*+"/" ;
+"/*"([^*]|\*+[^*/])*\*+"/" ;
 
-"main"|"if"|"else"|"while"|"do"|"switch"|"while"|"break" {
+"main"|"if"|"else"|"while"|"do"|"switch"|"break" {
     fprintf(yyout , "(mot cle , %s)\n",yytext);
 }
  
@@ -22,7 +22,7 @@
     fprintf(yyout , "(constante, %s)\n" , yytext);
 }
 
-"<"|"<"|"="|"="|"<"|">"|">"|">"|"="|"+"|"-" {
+"<="|">="|"=="|"<>"|"<"|">"|"="|"+"|"-"|"*"|"/" {
     fprintf(yyout , "(operator, %s)\n" , yytext);
 }
 

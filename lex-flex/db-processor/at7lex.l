@@ -14,13 +14,12 @@ int champ = 0;
     fprintf(yyout, "%s", yytext);
 }
 
-[A-Z][A-Z]+; {
-    /* PRENOM après le point-virgule */
+;[A-Z][A-Z ]* {
+    /* PRENOM: remplacer le ; par un espace */
     if (champ == 1) {
-        /* Remplacer ; par espace entre NOM et PRENOM */
         fprintf(yyout, " %s", yytext + 1);
         champ = 2;
-    } else {
+    } else if (champ < 4) {
         fprintf(yyout, "%s", yytext);
     }
 }
@@ -103,8 +102,8 @@ int main(int argc, char *argv[]) {
 /* UTILISATION:
    
    1. Compilation:
-      flex analyseur.l
-      gcc lex.yy.c -o analyseur -lfl
+      flex at7lex.l
+      gcc lex.yy.c -o analyseur
    
    2. Un seul fichier:
       ./analyseur entree.bd sortie.bd
