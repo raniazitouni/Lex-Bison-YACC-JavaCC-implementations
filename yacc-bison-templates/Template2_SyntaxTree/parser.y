@@ -17,7 +17,7 @@
  * COMPILATION:
  *   bison -d parser.y
  *   flex lexer.l
- *   gcc -o parser parser.tab.c lex.yy.c -lfl
+ *   gcc -o parser parser.tab.c lex.yy.c
  * 
  * ============================================================================
  */
@@ -189,7 +189,7 @@ void add_child(Node *parent, Node *child) {
 void print_tree(Node *node, int depth, int is_last, char *prefix) {
     if (node == NULL) return;
     
-    char new_prefix[256];
+    char *new_prefix = malloc(strlen(prefix) + 8);
     
     /* Afficher le préfixe et le connecteur */
     printf("%s", prefix);
@@ -216,6 +216,7 @@ void print_tree(Node *node, int depth, int is_last, char *prefix) {
         print_tree(node->children[i], depth + 1, 
                    i == node->num_children - 1, new_prefix);
     }
+    free(new_prefix);
 }
 
 /**
@@ -241,7 +242,7 @@ FILE *tree_file = NULL;
 void print_tree_to_file(Node *node, int depth, int is_last, char *prefix) {
     if (node == NULL || tree_file == NULL) return;
     
-    char new_prefix[256];
+    char *new_prefix = malloc(strlen(prefix) + 8);
     
     fprintf(tree_file, "%s", prefix);
     if (depth > 0) {
@@ -264,6 +265,7 @@ void print_tree_to_file(Node *node, int depth, int is_last, char *prefix) {
         print_tree_to_file(node->children[i], depth + 1, 
                           i == node->num_children - 1, new_prefix);
     }
+    free(new_prefix);
 }
 
 /**
@@ -297,7 +299,5 @@ int main(int argc, char **argv) {
     printf("============================================================\n");
     printf("Entrez une expression (Ctrl+D pour terminer):\n");
     
-    iyyparse() 
-    
-    return 0;
+    return yyparse();
 }

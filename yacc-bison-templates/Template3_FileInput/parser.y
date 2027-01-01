@@ -11,7 +11,7 @@
  * COMPILATION:
  *   bison -d parser.y
  *   flex lexer.l
- *   gcc -o parser parser.tab.c lex.yy.c -lfl
+ *   gcc -o parser parser.tab.c lex.yy.c
  * 
  * UTILISATION:
  *   ./parser                         (mode interactif)
@@ -65,12 +65,6 @@ Line    : Expr EOL      {
                                 printf("Ligne %d: ✓ VALIDE\n", line_number);
                             }
                             line_number++;
-                        }
-        | Expr          { 
-                            valid_count++;
-                            if (line_by_line_mode) {
-                                printf("Ligne %d: ✓ VALIDE\n", line_number);
-                            }
                         }
         | EOL           { line_number++; }  /* Lignes vides */
         | error EOL     { 

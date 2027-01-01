@@ -24,6 +24,12 @@
 
 "\n"            { return EOL; }
 
+<<EOF>>         { /* Terminer la dernière ligne si elle n'a pas de retour à la ligne */
+                  static int fin = 0;
+                  if (!fin) { fin = 1; return EOL; }
+                  yyterminate();
+                }
+
 .               { /* Ignorer */ }
 
 %%
