@@ -30,7 +30,7 @@ Facteur -> NUMBER | '(' Expr ')'
 # Générer le parser
 bison -d parser.y
 flex lexer.l
-gcc -o parser parser.tab.c lex.yy.c -lfl
+gcc -o parser parser.tab.c lex.yy.c
 ```
 
 ## 🚀 Utilisation

@@ -24,8 +24,6 @@
 
 "\n"            { return EOL; }
 
-[ \t]+          { /* ignore */ }
-
 .               { fprintf(stderr, "Caractère non reconnu: %s\n", yytext); }
 
 %%

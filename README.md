@@ -1,7 +1,9 @@
 # Compiler Construction
 
+**Authors:** Rania Zitouni, Sarah Hasnaoui
+
 > Academic module | ESI Algiers — Compilation | 2CS SIQ1 | 2025–2026  
-> Tools covered: **Lex/Flex · Bison/YACC · JavaCC **
+> Tools covered: **Lex/Flex · Bison/YACC · JavaCC**
 
 ---
 
@@ -36,7 +38,7 @@ The repo is organized into **reusable templates** (main content) and **practical
 ## Repository Structure
 
 ```
-compiler-construction/
+Lex-Bison-YACC-JavaCC-implementations/
 │
 ├── yacc-bison-templates/        # Reusable Bison/Flex parser templates
 │   ├── Template1_SimpleGrammar/ # Basic YES/NO grammar checker
@@ -47,7 +49,8 @@ compiler-construction/
 ├── javacc-templates/            # Reusable JavaCC parser templates
 │   ├── Template1_SimpleGrammar/ # Basic LL(1) checker (.jj)
 │   ├── Template2_SyntaxTree/    # AST with JJTree (.jjt)
-│   ├── Template3_FileInput/     # File input (.exp) support
+│   ├── Template3_FileInput/     # File input (.exp), line by line
+│   ├── Template3.2_FileInput_SingleMode/ # File input, whole file as one expression
 │   └── Template4_Complete/      # All features combined (.jjt)
 │
 └── lex-flex/                    # Selected Lex/Flex implementations
@@ -79,14 +82,13 @@ Facteur → NUMBER | '(' Expr ')'
 
 **`crypto-encoder`** — A symmetric encoder/decoder pair built entirely with Lex rules:
 
-- `cryptet.l` maps characters → binary codes (`a→0`, `b→01`, `c→11`)
-- `decrypter.l` reverses the mapping (`0→a`, `01→b`, `11→c`)
+- `at6lex.l` maps characters → binary codes (`a→0`, `b→01`, `c→11`)
+- `decrypt.l` reverses the mapping (`0→a`, `01→b`, `11→c`)
 
 **`db-processor`** — Processes a semicolon-delimited database file:
 
 - Detects and merges Name + Firstname fields
 - Replaces specialty codes (`2CSSIQ`, `2CSSID` → `1CS`)
-- Reads multi-file input without loops
 
 **`mini-language-lexer`** — Complete lexical analyzer for a mini-language:
 
@@ -118,7 +120,7 @@ bison -d parser.y
 flex lexer.l
 
 # Compile
-gcc -o parser parser.tab.c lex.yy.c -lfl
+gcc -o parser parser.tab.c lex.yy.c
 
 # Run
 ./parser              # interactive mode
@@ -146,7 +148,7 @@ java Grammar
 
 ```bash
 flex program.l
-gcc -o program lex.yy.c -lfl
+gcc -o program lex.yy.c
 ./program < input.txt
 ```
 

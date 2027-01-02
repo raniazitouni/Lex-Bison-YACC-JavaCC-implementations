@@ -13,7 +13,7 @@
  * COMPILATION:
  *   bison -d parser.y
  *   flex lexer.l
- *   gcc -o parser parser.tab.c lex.yy.c -lfl
+ *   gcc -o parser parser.tab.c lex.yy.c
  * 
  * UTILISATION:
  *   ./parser                         Mode interactif
@@ -105,10 +105,6 @@ Line    : Z EOL         {
                                 if ($1 != NULL) syntax_tree = $1;
                             }
                             line_number++;
-                        }
-        | Z             { 
-                            valid_count++;
-                            if ($1 != NULL) syntax_tree = $1;
                         }
         | EOL           { line_number++; }
         | error EOL     { 
@@ -211,7 +207,7 @@ void add_child(Node *parent, Node *child) {
 void print_tree(Node *node, int depth, int is_last, char *prefix) {
     if (node == NULL) return;
     
-    char new_prefix[256];
+    char *new_prefix = malloc(strlen(prefix) + 8);
     
     printf("%s", prefix);
     if (depth > 0) {
@@ -234,12 +230,13 @@ void print_tree(Node *node, int depth, int is_last, char *prefix) {
         print_tree(node->children[i], depth + 1, 
                    i == node->num_children - 1, new_prefix);
     }
+    free(new_prefix);
 }
 
 void print_tree_to_file(Node *node, int depth, int is_last, char *prefix, FILE *f) {
     if (node == NULL || f == NULL) return;
     
-    char new_prefix[256];
+    char *new_prefix = malloc(strlen(prefix) + 8);
     
     fprintf(f, "%s", prefix);
     if (depth > 0) {
@@ -262,6 +259,7 @@ void print_tree_to_file(Node *node, int depth, int is_last, char *prefix, FILE *
         print_tree_to_file(node->children[i], depth + 1, 
                           i == node->num_children - 1, new_prefix, f);
     }
+    free(new_prefix);
 }
 
 void free_tree(Node *node) {

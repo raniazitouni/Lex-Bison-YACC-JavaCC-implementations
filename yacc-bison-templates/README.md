@@ -38,7 +38,7 @@ bison -d parser.y
 flex lexer.l
 
 # 3. Compiler avec GCC
-gcc -o parser parser.tab.c lex.yy.c -lfl
+gcc -o parser parser.tab.c lex.yy.c
 
 # 4. Exécuter
 ./parser              # Mode interactif

@@ -17,7 +17,7 @@
  * COMPILATION:
  *   bison -d parser.y
  *   flex lexer.l
- *   gcc -o parser parser.tab.c lex.yy.c -lfl
+ *   gcc -o parser parser.tab.c lex.yy.c
  * 
  * UTILISATION:
  *   ./parser           (mode interactif, Ctrl+D pour terminer)

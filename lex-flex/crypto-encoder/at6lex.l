@@ -3,7 +3,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-char crypt[100] = ""; 
+char resultat[1000] = "";
+
+/* Ajoute s au résultat s'il reste de la place */
+void ajouter(const char *s) {
+    if (strlen(resultat) + strlen(s) < sizeof(resultat)) strcat(resultat, s);
+}
 %}
 
 %option noyywrap
@@ -11,20 +16,20 @@ char crypt[100] = "";
 %%
 
 a {
-    strcat(crypt, "0");
+    ajouter("0");
 }
 
 b {
-    strcat(crypt, "01");
+    ajouter("01");
 }
 
 c {
-    strcat(crypt, "11");
+    ajouter("11");
 }
 
 \n {
-    printf("Result: %s\n", crypt);  
-    crypt[0] = '\0';  
+    printf("Result: %s\n", resultat);  
+    resultat[0] = '\0';  
 }
 
 . ; 
